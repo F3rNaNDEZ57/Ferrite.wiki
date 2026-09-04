@@ -6,8 +6,9 @@ scan its memory for a value, narrow the results by rescanning as that value
 changes, then edit or freeze what you found and save it as a reusable
 table.
 
-It reads and writes process **data**. It never injects or executes code,
-never touches the network, and collects nothing.
+It reads and writes process **data**. It never injects or executes code
+**in the target process**, never touches the network, and collects
+nothing.
 
 **Current release: [v1.0.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0)**
 · [Download](https://github.com/F3rNaNDEZ57/Ferrite/releases/latest)
@@ -33,6 +34,26 @@ For how to build and run it, see the
 | [v0.2.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.2.0) | String value types, multi-level pointer chains, script-text display for entries Ferrite can't run | [[v0.2-scope]] · [[v0.2-plan]] |
 | [v0.1.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0) | The core loop: attach → scan → filter → edit/freeze → save/load, plus `.CT` import | [[v0.1-scope]] · [[v0.1-plan]] |
 
+## Planned
+
+| Version | What it would be | Notes |
+| --- | --- | --- |
+| `v1.1.0` | Run the data-only subset of `{$LUA}` cheat-table scripts, sandboxed | [[v1.1-scope]] · [[v1.1-plan]] |
+| `v2.0.0` | Auto Assembler execution — assembling, allocation in the target, code injection | [[v2.0-scope]] |
+
+These two are often asked for as one thing — "run the Lua cheats" — and
+they are not. A `{$LUA}` script runs **in Ferrite's own process** and acts
+on the target through ordinary reads and writes, which is what Ferrite
+already does. An Auto Assembler script allocates memory **inside the
+target**, writes machine code there, and patches the target's execution to
+run it.
+
+So v1.1.0 keeps the promise that Ferrite never injects or executes code in
+the target; v2.0.0 would retire it, which is why it is a major version and
+a decision rather than a schedule. Most god-mode cheats in downloaded
+tables are the second kind — [[v1.1-scope]] says so up front rather than
+letting you discover it.
+
 ## How these notes are named
 
 A release planned in advance has a **`-scope`** and a **`-plan`** note; a
@@ -55,6 +76,8 @@ v1.0.0 was built from a design specification produced outside the vault.
 | Understand how it was built, and the decisions log | [[v0.1-plan]] |
 | Read the Cheat Engine format findings | [[v0.2-plan]] · [[v0.3-notes]] |
 | See how the current interface was designed and verified | [[v1.0-notes]] |
+| Know whether Ferrite will run a table's Lua scripts | [[v1.1-scope]] |
+| Understand what running Auto Assembler cheats would cost | [[v2.0-scope]] |
 
 ## Two things worth knowing
 
@@ -67,17 +90,23 @@ pointer offsets being stored in document order but walked last-to-first —
 all fail **silently** if guessed wrong, producing a plausible-looking wrong
 answer instead of an error. See [[v0.2-plan]] and [[v0.3-notes]].
 
-**On scripts.** A `.CT` file can carry Auto Assembler or Lua scripts.
-Ferrite never runs them, and that isn't a limitation waiting to be fixed —
-it's the point. Downloaded cheat tables with embedded scripts are a
-documented malware vector, and the one real sample inspected while planning
-v0.2.0 turned out to be ad injection rather than a cheat. So the import
-report shows you a skipped entry's script *text*, in full, so you can read
-what it would have done and decide for yourself. See [[v0.2-scope]] for why
-executing them isn't planned.
+**On scripts.** A `.CT` file can carry Auto Assembler or Lua scripts. As of
+v1.0.0 Ferrite runs none of them: the import report shows you a skipped
+entry's script *text*, in full, so you can read what it would have done and
+decide for yourself.
+
+That caution is not squeamishness. Downloaded cheat tables with embedded
+scripts are a documented malware vector, and the one real sample inspected
+while planning v0.2.0 turned out to be ad injection rather than a cheat.
+[[v1.1-scope]] proposes running the *data-only* kind, and the reason that
+is defensible is worth reading before assuming it's a reversal: the
+guarantee is that the functions which could inject code **do not exist in
+the interpreter**, rather than that Ferrite inspected the script and judged
+it safe.
 
 ## Not planned
 
-Running Lua / Auto Assembler scripts. Everything else still open is listed
-at the top of [[progress-log]]; each needs its own design pass before any
-code.
+Auto Assembler execution is **scoped but not agreed** — see [[v2.0-scope]]
+for what it would take and the decision it demands. The debugger, kernel
+drivers and structure dissect remain out of scope entirely. Everything else
+still open is listed at the top of [[progress-log]].

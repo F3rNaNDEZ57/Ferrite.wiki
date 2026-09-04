@@ -5,6 +5,11 @@
 **Status**
 - [[progress-log]]
 
+**Planned**
+- [[v1.1-scope]]
+- [[v1.1-plan]]
+- [[v2.0-scope]]
+
 **v1.0.0**
 - [[v1.0-notes]]
 
