@@ -861,6 +861,49 @@ Lua's own MIT licence now ships in the zip beside the two font licences,
 taken from `lua-5.4.8/lua.h` rather than the `lua-src` crate's own
 `LICENSE`, which covers the crate wrapper rather than Lua.
 
+## After v1.1.0 — `<LuaScript>` surfaced (`73cb74f`)
+
+Found by importing a **real downloaded `.CT`** rather than a fixture, and
+worth recording as a lesson about fixtures: every script test until this
+point used tables written to exercise the classifier, and none of them had
+a `<LuaScript>` element, because it belongs to no entry and nothing in the
+importer had ever looked at one.
+
+**Cheat Engine runs `<LuaScript>` automatically when a table is opened.**
+No entry is enabled, nothing is clicked. So it is at once the most
+security-relevant part of a downloaded table and the part a user is least
+likely to know exists — and Ferrite was ignoring the element entirely,
+which meant hiding it from the one screen built to show what a table would
+do.
+
+Now parsed onto `ImportReport::table_script` and surfaced in the report,
+accented, above the entry list. **Still never run**, and deliberately not
+offered as runnable even though it is data-only Lua: treating it as
+something to opt into would misrepresent what the table was built to do,
+which is to run it unasked.
+
+### The sample
+
+The file was the one this vault has referenced since v0.2.0 planning — the
+"ad injection rather than a cheat" sample. Its shape is worth knowing:
+
+- One entry, `"Enable +info"`, whose `{$LUA}` body calls `messageDialog`
+  to advertise an "updated table", then `shellExecute` to open a URL.
+- **The same payload again in `<LuaScript>`**, where Cheat Engine runs it
+  with nobody's consent.
+
+Ferrite classifies the entry as data-only Lua and shows it. Neither
+`messageDialog` nor `shellExecute` exists in the interpreter, so running
+it fails on a nil value rather than opening anything — checked directly,
+not assumed. Note the ordering luck that would otherwise have hidden the
+point: `messageDialog` is called first, so `shellExecute` is never reached
+even in Cheat Engine's own execution order. `shellExecute` was probed on
+its own to confirm it is unreachable in its own right.
+
+This is a good illustration of why the safety model is "the functions do
+not exist" rather than "we inspected the script": no inspection was
+needed, and no judgement about this table's intent had to be made.
+
 ## Commit history (code repo, oldest → newest)
 
 ```
