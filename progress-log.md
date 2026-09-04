@@ -904,6 +904,78 @@ This is a good illustration of why the safety model is "the functions do
 not exist" rather than "we inspected the script": no inspection was
 needed, and no judgement about this table's intent had to be made.
 
+## After v1.1.1 — real tables broke the classifier (`45641ee`)
+
+Three real Grounded tables were downloaded from FearLess Revolution and
+run through the importer, to answer a plain user question: *can I use this
+with Ferrite?* The answer turned out to be no, and finding out why exposed
+a genuine bug.
+
+### The bug
+
+The largest table's **24 cheats all classified as `DataOnlyLua`**, so
+Ferrite would have offered an Enable button for every one — and every one
+fails on its third line. **The promise was the bug; the failure was never
+the problem.**
+
+The shape the classifier missed is the shape most modern Cheat Engine
+tables use. Every line is Lua, so a source scan sees no assembly at all:
+
+```lua
+addr   = AOBScanModuleUnique(process, "0F 57 C9 0F 2F C1 76 ??")
+original = readBytes(addr, 6, true)
+newmem = allocateMemory(100, addr)
+local a, b = autoAssemble("jmp newmem\nnop", false)
+```
+
+It AOB-scans for a signature, allocates memory **inside the target**,
+builds an assembly string and hands it to the assembler. That is code
+injection written in Lua rather than in assembly — the [[v2.0-scope]]
+capability, reached through a different door.
+
+**The mental model was wrong, not just the code.** The whole of
+[[v1.1-scope]] rests on "a Lua script acts through ordinary reads and
+writes, an Auto Assembler script injects" — and the language a script is
+written in says nothing about what it does. The *scope* claim survives,
+because such a script genuinely cannot run here; what failed was the
+classifier's assumption that Lua implies data-only.
+
+Fixed with `ScriptKind::LuaNeedingInjection`, detected by looking for
+*calls* to the functions that assemble, allocate in the target or inject —
+not mentions, so a comment or string naming `autoAssemble` doesn't count.
+It deliberately excludes the read/write/scan functions Ferrite provides:
+`readBytes` beside `autoAssemble` is an injecting script, but `readBytes`
+alone is still data-only, and that distinction is what keeps the feature
+useful rather than vacuous.
+
+### What the three tables actually contain
+
+| Table | Cheats | Value entries | Verdict |
+| --- | --- | --- | --- |
+| `Grounded_ctl3d32_v14` (t30072), 226 KB | 24, all Lua-that-injects | 0 | none usable |
+| t33979, 84 KB | 4 Auto Assembler, 2 generative, 1 data-only | 0 | effectively none |
+| t38124, 11 KB | 2 Auto Assembler | 0 | none usable |
+
+**Not one value entry imported from any of them**, and the reason is its
+own finding: 91 of t33979's entries are addressed as `uworld` — a
+**user-defined symbol** the table registers at runtime, usually from a
+pointer scan. Ferrite resolves absolute addresses and `module.exe+offset`
+and nothing else, so a table built on registered symbols has no
+addressable entries at all here.
+
+That is a bigger gap than the script question for everyday use, and it is
+not scoped anywhere yet. A `<UserdefinedSymbols>` reader would fix the
+static cases; the ones a script computes at runtime would not be fixable
+without running the script.
+
+### The lesson, again
+
+`<LuaScript>` was missed for the same reason (see above): **fixtures test
+the code you thought about; real files test the code you didn't.** Two
+consecutive real-file findings, both in code that had passing tests. The
+`scripts.CT` fixture now carries the injecting-Lua shape so this one
+cannot return.
+
 ## Commit history (code repo, oldest → newest)
 
 ```
