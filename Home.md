@@ -1,1 +1,70 @@
-Welcome to the Ferrite wiki!
+# Ferrite
+
+An open-source, Rust-native memory scanner for Windows — a clean-room
+reimplementation of the Cheat Engine idea. Attach to a running process,
+scan its memory for a value, narrow the results by rescanning as that value
+changes, then edit or freeze what you found and save it as a reusable
+table.
+
+It reads and writes process **data**. It never injects or executes code,
+never touches the network, and collects nothing.
+
+**Current release: [v1.0.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0)**
+· [Download](https://github.com/F3rNaNDEZ57/Ferrite/releases/latest)
+· [Changelog](https://github.com/F3rNaNDEZ57/Ferrite/blob/main/CHANGELOG.md)
+
+## What this wiki is
+
+The project's planning vault, mirrored. It isn't polished documentation —
+it's the working record: what each release scoped, what was decided and
+why, what was verified and how, and the things that turned out to be wrong.
+If you want to know *why* Ferrite does something a particular way, the
+answer is usually here rather than in a code comment.
+
+For how to build and run it, see the
+[README](https://github.com/F3rNaNDEZ57/Ferrite#readme).
+
+## Start here
+
+| If you want to… | Read |
+| --- | --- |
+| See what's built, verified, and open | [[progress-log]] |
+| Understand what Ferrite is and isn't | [[v1-scope]] |
+| Understand how it was built, and the decisions log | [[v1-plan]] |
+| See what v0.2.0 added, and what it deliberately left out | [[v0.2-scope]] |
+| Read v0.2.0's design detail and Cheat Engine findings | [[v0.2-plan]] |
+
+## Release history
+
+| Version | What it was |
+| --- | --- |
+| [v1.0.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0) | The interface rebuilt: three docked regions, a virtualised results table, fixed-width aligned hex, and the `.CT` import report as a split view for reading a downloaded table's script before trusting it |
+| [v0.3.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.3.0) | `Pointer` and `Array of byte` `.CT` entries, `<ShowAsHex>`, case-insensitive type names |
+| [v0.2.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.2.0) | String value types, multi-level pointer chains, script-text display for entries Ferrite can't run |
+| [v0.1.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0) | The core loop: attach → scan → filter → edit/freeze → save/load, plus `.CT` import |
+
+## Two things worth knowing
+
+**On Cheat Engine compatibility.** Ferrite imports real `.CT` files, and
+every detail of that format documented here was read out of Cheat Engine's
+own source (`MemoryRecordUnit.pas`, `CEFuncProc.pas`) rather than inferred.
+That's deliberate: the ones that matter — `<Length>` counting *characters*
+rather than bytes, an absent `<ZeroTerminate>` defaulting to *true*,
+pointer offsets being stored in document order but walked last-to-first —
+all fail **silently** if guessed wrong, producing a plausible-looking wrong
+answer instead of an error. See [[v0.2-plan]].
+
+**On scripts.** A `.CT` file can carry Auto Assembler or Lua scripts.
+Ferrite never runs them, and that isn't a limitation waiting to be fixed —
+it's the point. Downloaded cheat tables with embedded scripts are a
+documented malware vector, and the one real sample inspected while planning
+v0.2.0 turned out to be ad injection rather than a cheat. So the import
+report shows you a skipped entry's script *text*, in full, so you can read
+what it would have done and decide for yourself. See [[v0.2-scope]] for why
+executing them isn't planned.
+
+## Not planned
+
+Running Lua / Auto Assembler scripts. Everything else still open is listed
+at the top of [[progress-log]]; each needs its own design pass before any
+code.
