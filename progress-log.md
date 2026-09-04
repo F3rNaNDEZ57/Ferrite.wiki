@@ -3,14 +3,14 @@
 # Ferrite — Progress Log
 
 Single-page status snapshot: what's built, what's verified, what's open,
-and how to pick up where this left off. [[v1-scope]] is *what* v1 is;
-[[v1-plan]] is *how/when* and the decisions log; this note is *where things
+and how to pick up where this left off. [[v0.1-scope]] is *what* v1 is;
+[[v0.1-plan]] is *how/when* and the decisions log; this note is *where things
 actually stand right now*.
 
 **Status as of 2026-08-30: v1 is feature-complete and released as
 [`v0.1.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0).**
 M0–M3 done, click-verified live, plus the GUI polish pass, process icons,
-native file dialogs, and an app icon. Everything in [[v1-scope]]'s feature
+native file dialogs, and an app icon. Everything in [[v0.1-scope]]'s feature
 line — attach → scan → filter → edit/freeze → save/load/import — is built
 and verified. M4 (stretch, post-v1) is next; [[v0.2-scope]]/[[v0.2-plan]]
 scope the well-scoped slice of it (strings, pointer chains, Lua/AA
@@ -105,7 +105,7 @@ Workspace members:
   byte pattern). `parse_hex_pattern`/`format_pattern` for the hex-string
   input. This was flagged mid-milestone as originally missing from the
   first "M1 done" pass, then built out to close the gap — see
-  [[v1-plan]]'s deviations section.
+  [[v0.1-plan]]'s deviations section.
 - `ferrite-gui` — scan panel (type dropdown incl. AOB, value/pattern
   input, First Scan / New Scan), results table, next-scan filter dropdown
   (contents change for AOB vs. numeric results). Results are
@@ -117,7 +117,7 @@ Workspace members:
 
 - **Live-refresh** (`ferrite-gui`): results table rows re-read from the
   target process on a 100ms throttle. This was in scope since M1 (per
-  `v1-scope.md`'s "Results" section) but wasn't built until M2 — caught
+  `v0.1-scope.md`'s "Results" section) but wasn't built until M2 — caught
   and corrected up front this time rather than at the milestone's end.
 - **Write**: a "New value" box + "Set Value" button writes to every
   selected (checkbox) row's address.
@@ -156,7 +156,7 @@ Workspace members:
 Schema-independent groundwork plus the JSON half of persistence; `.CT`
 import is a separate, not-yet-started slice (see below). Full design
 rationale and the `.CT`-schema research that unblocked this is in
-[[v1-plan]].
+[[v0.1-plan]].
 
 - `ferrite-core::modules` — `list_modules`/`module_base` via
   `EnumProcessModulesEx` + `GetModuleFileNameExW` (`Win32_System_ProcessStatus`,
@@ -164,7 +164,7 @@ rationale and the `.CT`-schema research that unblocked this is in
   `PROCESS_QUERY_INFORMATION | PROCESS_VM_READ` already covers it.
 - `ferrite-core::pointer` — `resolve_pointer`: single dereference-then-add,
   matching the verified single-hop case of Cheat Engine's own multi-level
-  algorithm (see [[v1-plan]]).
+  algorithm (see [[v0.1-plan]]).
 - `ferrite-core::table` — `AddressExpr` (`Absolute` | `ModuleRelative`),
   `EntryValue` (`Scalar(ScanValue)` | `Bytes`), `CheatEntry`,
   `resolve_address`, `parse_address_expr` (shared with the future `.CT`
@@ -175,8 +175,8 @@ rationale and the `.CT`-schema research that unblocked this is in
   `CheatEntry::frozen` so it round-trips through save/load), "Add to saved
   list" per results-table row, manual add-address form (module-relative or
   absolute, optional single-level pointer offset), Save/Load via a plain
-  path text field (no native file dialog for v1 — decided, see [[v1-plan]]).
-- **Decisions made explicit, not silently assumed** (see [[v1-plan]] for
+  path text field (no native file dialog for v1 — decided, see [[v0.1-plan]]).
+- **Decisions made explicit, not silently assumed** (see [[v0.1-plan]] for
   the reasoning): frozen entries pin to the *saved* value on load, not
   whatever's currently in memory; loading while detached or attached to the
   wrong process never drops entries — each shows its own status
@@ -376,7 +376,7 @@ unilaterally here.
   process. `ImportReport::was_active_in_source` surfaces this as an
   informational note instead ("N entries were active in the source table;
   freeze is off after import").
-- Visible `ImportReport` (per `v1-scope.md`'s explicit requirement):
+- Visible `ImportReport` (per `v0.1-scope.md`'s explicit requirement):
   imported entries, `skipped: Vec<SkippedEntry>` (description + reason),
   and the was-active note. `ferrite-gui` renders this below an "Import .CT"
   button next to Save/Load (same path field, reused).
@@ -385,7 +385,7 @@ unilaterally here.
 session — not copies of the real downloaded tables (`GTA5.CT`,
 `Terraria.CT`) used for that research, which are third-party files of
 unclear license and don't belong in a repo whose whole premise is avoiding
-exactly that ambiguity (see `v1-scope.md`'s "Why this exists"). Two
+exactly that ambiguity (see `v0.1-scope.md`'s "Why this exists"). Two
 fixtures in `ferrite-core/tests/fixtures/`: `lua_only.CT` (0 imported, 1
 skipped) and `basic_table.CT` (exercises grouping, quoted/unquoted
 module+offset, absolute address, single- and multi-level offsets, an
@@ -403,11 +403,11 @@ unit test's counts and reasons exactly ("Imported 5 entries (4 skipped)",
 each skip reason shown, the was-active note, all 5 entries appearing in the
 saved list at `NotAttached`/value `0` since nothing was attached).
 
-This closes out M3 per `v1-scope.md`.
+This closes out M3 per `v0.1-scope.md`.
 
 ## GUI polish pass ✅
 
-The last item in `v1-scope.md`'s M3 line. New `ferrite-gui::theme`: a
+The last item in `v0.1-scope.md`'s M3 line. New `ferrite-gui::theme`: a
 single dark palette (graphite background, one accent blue, a softer red
 for errors) forced on regardless of system theme preference (egui 0.36
 supports per-theme styles; `ctx.set_theme(ThemePreference::Dark)` +
@@ -522,7 +522,7 @@ Two things caught before tagging, not after:
   since the very first commit, despite M0–M3 and the polish/icon passes
   all being done. Rewritten to match reality; would have actively
   misled anyone visiting the repo around a release.
-- **The vault's own "License: Open" entries in `v1-plan.md`/`v1-scope.md`
+- **The vault's own "License: Open" entries in `v0.1-plan.md`/`v0.1-scope.md`
   were also stale** — the license was actually decided at the initial
   commit (`MIT OR Apache-2.0`, `code/Cargo.toml` + both `LICENSE-*`
   files), just never reflected back into the planning docs. Fixed.
@@ -743,166 +743,29 @@ Zip layout matches v0.1.0's exactly (a top-level
 `ferrite-v0.2.0-windows-x64/` folder holding the exe, both licenses, and
 the README) — confirmed by downloading and listing the v0.1.0 asset
 rather than assuming.
-
 ## v0.3.0 ✅ — `.CT` importer slice
 
-Not from any plan: a contained follow-on taken because **its stated
-blocker had already been removed**. `Array of byte` and `Pointer` had been
-skipped since v0.1.0 with reasons saying their structure "isn't verified
-against a real table" — and verifying the string details for v0.2.0 meant
-reading the very parts of `MemoryRecordUnit.pas` that settle both. The
-reason for deferring them no longer held, so they cost almost nothing to
-finish.
+Released 2026-09-04. A contained follow-on taken without a planning pass,
+because its stated blocker had already been cleared: `Array of byte` and
+`Pointer` had been skipped since v0.1.0 with reasons saying their structure
+wasn't verified against a real table, and verifying v0.2.0's string details
+meant reading the very parts of Cheat Engine's source that settle both.
+Also added `<ShowAsHex>` and case-insensitive `<VariableType>` matching.
 
-- **`Array of byte`** — `<ByteLength>` (decimal), returned directly by
-  `getByteSize`. Imported as `EntryValue::Bytes`, the same AOB shape the
-  scan side already produces, so it renders as a pasteable hex pattern.
-- **`Pointer`** — not a distinct shape at all: `setVarType` rewrites
-  `vtPointer` to `vtQword`/`vtDword` and turns `ShowAsHex` on. An
-  address-sized integer displayed in hex; always the 8-byte form, Ferrite
-  being 64-bit only.
-- **`<ShowAsHex>`** — worth supporting generally rather than
-  special-casing pointers, since it applies to any numeric entry.
-  `CheatEntry.show_as_hex` is additive with `#[serde(default)]`, so v0.2.0
-  tables load unchanged — repeating v0.2.0's breaking change for a display
-  flag would have been a poor trade. No parse ambiguity, because a saved
-  entry's value is *rendered and never read back from the row*; that was
-  checked before designing it, not assumed.
-- **Case-insensitive type names** — CE's `StringToVariableType` does
-  `s := trim(lowercase(s))`. Ferrite matched exact-case, so a hand-edited
-  `<VariableType>4 bytes</VariableType>` was "unrecognized". Matching is
-  normalized; *messages* still quote the original text, so a report names
-  what the file actually wrote.
-
-**Ordering detail worth keeping**: CE reads `<ShowAsHex>` *before* it
-applies `<VariableType>`, and `setVarType` then forces hex on for a
-pointer — so the type beats an explicit `<ShowAsHex>0</ShowAsHex>`. Same
-class of read-the-source-don't-guess detail as `<Length>`.
-
-**Live-verified against real memory, not just the fixture**: a `.CT`
-generated at runtime from the victim's *own* addresses, so the imported
-entries actually resolve. All four shapes import with nothing skipped, and
-the saved list shows the `Pointer` resolving to HP's address in hex, the
-byte array as `46 65 72 72 69 74` ("Ferrit"), HP as `0x64`, and the
-lowercase-typed entry as plain `100`. Generating the table from live
-addresses is the trick that makes this testable — a static fixture's
-module-relative addresses never resolve, so its values stay at the
-zero-initialized placeholders and prove nothing about display.
-
-**Housekeeping in the same pass**: `CHANGELOG.md` added (backfilling
-0.1.0 and 0.2.0 — easier at two releases than at six), and `.claude/`,
-`AGENTS.md`, `CLAUDE.md` moved from untracked to `.gitignore`d, since
-`.claude/` is per-machine and the other two are regenerated by
-`npx gitnexus analyze` on every run.
-
-**Versioning note**: tagged `0.3.0`, not the `0.2.1` first suggested —
-new importable types are new functionality, and `CHANGELOG.md` states the
-project follows SemVer, so a patch tag would have contradicted the
-document. Worth remembering for the next small slice.
+**Full record: [[v0.3-notes]].**
 
 ## v1.0.0 ✅ — the interface, rebuilt
 
-Built from a specification produced in Claude Design (project
-`738381d6`, file `Ferrite v1.0 Redesign.dc.html`), which was itself
-commissioned with a brief this session generated: the current UI captured
-state by state, annotated with its own defects, plus the egui constraints
-any design had to satisfy.
+Released 2026-09-04. Three docked regions replacing five stacked cards, a
+virtualised results table, fixed-width aligned hex, reserved message slots,
+a new palette and type scale, and the `.CT` import report as a split view
+for reading a downloaded table's script before trusting it. Built from a
+specification produced in Claude Design, itself commissioned with a brief
+generated from the then-current UI.
 
-**The brief was the leverage.** Writing down what egui can and cannot do
-*before* commissioning the design meant the specification came back
-already buildable — it names flat fills, 1 px and 2 px strokes, zero
-corner radius, docked panels and real widgets only, and closes with its
-own order of work. Almost nothing needed reinterpreting. Worth repeating
-next time a design is commissioned for this project: **state the
-renderer's limits in the brief, not in review**.
-
-### What landed, in the spec's own order
-
-1. **Palette and type** (`72b0db1`) — a warm near-black ground and a
-   single oxide-red accent meaning exactly one thing: attention. A red
-   fill is an action you may take; red type or a red rule is a problem
-   you must read. No green, no amber, no second accent — which is why the
-   old `ERROR` token is gone and error text uses `accent-lift`, the
-   accent being under 4.5:1 against this ground at body size. Zero corner
-   radius and no shadows anywhere, both asserted by tests since both are
-   easy to reintroduce by accident. Archivo + JetBrains Mono, OFL,
-   embedded from `ferrite-gui/assets/fonts`.
-2. **`ferrite-core` additions** (`7f11242`) — `ScanMatch::previous`,
-   `AobMatch::previous`, `ModuleMap` (reverse address → `module+offset`),
-   and `ProcessInfo::arch` via `IsWow64Process2`. These are the data three
-   of the spec's columns need; taken as core features with their own tests
-   rather than faked in the GUI.
-3. **Three docked regions** (`0a89c65`) — top bar, rail, central results,
-   saved-list dock, each with its own scroll. Virtualised results table
-   via `egui_extras::TableBuilder` at a fixed 24 px row.
-4. **Saved list as the dock's table** (`4e84538`) — four row states
-   carried by ink weight and wording, never by hue.
-5. **Import report as a split view** (`cc96ec2`) — entries left, the
-   selected script in full on the right.
-6. **Manual add as a validating modal** (`b51c150`) — with the pointer
-   expression it is building shown before anything is added.
-
-### Findings worth keeping
-
-- **egui 0.36 has no `SidePanel`/`TopBottomPanel`.** It is one
-  `egui::Panel` type with `::left`/`::right`/`::top`/`::bottom`
-  constructors, `exact_size`/`min_size`/`default_size` rather than the
-  `*_width`/`*_height` pairs, and `show` rather than `show_inside`
-  (deprecated). `TextEdit::frame` takes a `Frame`, not a `bool`.
-- **Fonts must be installed before the style.** The style names font
-  families, and egui panics outright on a family nothing is bound to.
-  Found by running it, not by reading it.
-- **`{:016X}` with dimmed leading zeros is the whole fix for the ragged
-  address column.** Printed `{:#x}`, `0x14a20` beside `0x7ff6a41c58da` is
-  text, not a column. Both runs go in one `LayoutJob` so the cell stays a
-  single `Label` — one widget, one accessibility node.
-- **An explicit `.fill()` overrides egui's disabled visuals.** A disabled
-  primary button kept its full accent fill and still read as the thing to
-  press, so `theme::primary` takes the `Ui` and checks `is_enabled()`.
-- **`visuals.selection.stroke` is what frames a focused text field.** Left
-  at plain ink it drew a white focus ring — the one un-themed edge in the
-  interface.
-- **Validate as you type when the submit button is disabled.** First Scan
-  is disabled until the value parses, which makes a submit-time error
-  unreachable; the message slot has to carry the reason instead.
-
-### UIA driver: three changes the new UI forced
-
-The verification recipe needed real work, and this is the part most likely
-to be needed again:
-
-- **The process table is virtualised, so only visible rows exist in the
-  accessibility tree.** Walking the flat list for a pid 300 rows down finds
-  nothing. Type into the filter first — that is now the only way to reach
-  an arbitrary process.
-- **Address a field by a named landmark beside it, never by index.** egui
-  gives an unlabelled `TextEdit` no accessible name, and indices shift as
-  regions appear. Added `Find-EditNear`. Note that duplicate labels exist:
-  the rail's scan field and the manual-add modal both sit under "Value",
-  and the rail's comes first in the tree.
-- **`CopyFromScreen` captures screen pixels, not the window.** A window
-  partly under the taskbar silently produced truncated screenshots while
-  every UIA assertion still passed — the tree-based checks were never
-  wrong, only the pictures were. `Save-WindowShot` now foregrounds and
-  repositions first. Also: `SetFocus` throws if the owning window is not
-  foreground, and a *disabled* element supports `InvokePattern` but
-  refuses it, which is a different finding from having no invokable
-  pattern.
-
-### Release
-
-Tagged `ed7bfc5` after CI went green on it. Verified four ways: file
-metadata reports 1.0.0 and the embedded icon extracts as a real image;
-the **shipped binary** driven through UIA to confirm it carries this
-release's features; a clean screenshot of it attached to a live
-`ferrite-victim`; and the published zip extracted with *that* copy
-launched. The zip now also carries both OFL licences under `licenses/`,
-since the typefaces are embedded in the binary.
-
-**No table-format break** — 0.3.0 tables load unchanged. `ferrite-core`
-did gain public items, but it is workspace-internal rather than a
-published crate, and the CHANGELOG says so plainly rather than letting
-1.0.0 imply an API-stability promise it isn't making.
+**Full record: [[v1.0-notes]]** — including the egui 0.36 API findings and
+the three changes the new UI forced on the accessibility-tree verification
+recipe.
 
 ## Commit history (code repo, oldest → newest)
 

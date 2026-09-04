@@ -24,24 +24,37 @@ answer is usually here rather than in a code comment.
 For how to build and run it, see the
 [README](https://github.com/F3rNaNDEZ57/Ferrite#readme).
 
+## Releases
+
+| Version | What it was | Notes |
+| --- | --- | --- |
+| [v1.0.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0) | The interface rebuilt: three docked regions, a virtualised results table, fixed-width aligned hex, and the `.CT` import report as a split view for reading a downloaded table's script before trusting it | [[v1.0-notes]] |
+| [v0.3.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.3.0) | `Pointer` and `Array of byte` `.CT` entries, `<ShowAsHex>`, case-insensitive type names | [[v0.3-notes]] |
+| [v0.2.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.2.0) | String value types, multi-level pointer chains, script-text display for entries Ferrite can't run | [[v0.2-scope]] · [[v0.2-plan]] |
+| [v0.1.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0) | The core loop: attach → scan → filter → edit/freeze → save/load, plus `.CT` import | [[v0.1-scope]] · [[v0.1-plan]] |
+
+## How these notes are named
+
+A release planned in advance has a **`-scope`** and a **`-plan`** note; a
+release taken without a planning pass has a single **`-notes`** note
+written afterwards. The difference is real rather than cosmetic — v0.3.0
+was a contained follow-on whose blocker had already been cleared, and
+v1.0.0 was built from a design specification produced outside the vault.
+
+> **Careful with "v1".** [[v0.1-scope]] and [[v0.1-plan]] say "v1"
+> throughout, meaning the project's original first-release milestone —
+> which shipped as `v0.1.0`. They are **not** about `v1.0.0`, which came
+> much later and is [[v1.0-notes]].
+
 ## Start here
 
 | If you want to… | Read |
 | --- | --- |
 | See what's built, verified, and open | [[progress-log]] |
-| Understand what Ferrite is and isn't | [[v1-scope]] |
-| Understand how it was built, and the decisions log | [[v1-plan]] |
-| See what v0.2.0 added, and what it deliberately left out | [[v0.2-scope]] |
-| Read v0.2.0's design detail and Cheat Engine findings | [[v0.2-plan]] |
-
-## Release history
-
-| Version | What it was |
-| --- | --- |
-| [v1.0.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0) | The interface rebuilt: three docked regions, a virtualised results table, fixed-width aligned hex, and the `.CT` import report as a split view for reading a downloaded table's script before trusting it |
-| [v0.3.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.3.0) | `Pointer` and `Array of byte` `.CT` entries, `<ShowAsHex>`, case-insensitive type names |
-| [v0.2.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.2.0) | String value types, multi-level pointer chains, script-text display for entries Ferrite can't run |
-| [v0.1.0](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0) | The core loop: attach → scan → filter → edit/freeze → save/load, plus `.CT` import |
+| Understand what Ferrite is and isn't | [[v0.1-scope]] |
+| Understand how it was built, and the decisions log | [[v0.1-plan]] |
+| Read the Cheat Engine format findings | [[v0.2-plan]] · [[v0.3-notes]] |
+| See how the current interface was designed and verified | [[v1.0-notes]] |
 
 ## Two things worth knowing
 
@@ -52,7 +65,7 @@ That's deliberate: the ones that matter — `<Length>` counting *characters*
 rather than bytes, an absent `<ZeroTerminate>` defaulting to *true*,
 pointer offsets being stored in document order but walked last-to-first —
 all fail **silently** if guessed wrong, producing a plausible-looking wrong
-answer instead of an error. See [[v0.2-plan]].
+answer instead of an error. See [[v0.2-plan]] and [[v0.3-notes]].
 
 **On scripts.** A `.CT` file can carry Auto Assembler or Lua scripts.
 Ferrite never runs them, and that isn't a limitation waiting to be fixed —
