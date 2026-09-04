@@ -34,6 +34,12 @@ cleared. See "v0.3.0" below.
 followed on 2026-09-04** — the interface rebuilt from a Claude Design
 specification. See "v1.0.0" below.
 
+**[`v1.1.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.1.0)
+followed on 2026-09-04**: data-only Lua cheat-table scripts now run, in a
+sandboxed interpreter. See "v1.1.0" below, and [[v1.1-plan]] for the full
+record. Its security review was **self-conducted** — the release notes say
+so, and that is the one outstanding item on it.
+
 **Next: nothing is queued, and the remaining items each need a planning
 pass before any code.** Unknown-initial-value scan (needs a real
 storage-architecture decision — on-disk / mmap / capped-in-RAM snapshot
@@ -766,6 +772,94 @@ generated from the then-current UI.
 **Full record: [[v1.0-notes]]** — including the egui 0.36 API findings and
 the three changes the new UI forced on the accessibility-tree verification
 recipe.
+
+## v1.1.0 ✅ — data-only Lua scripts
+
+Released 2026-09-04. The first release to reverse a standing exclusion:
+four releases had said Ferrite never executes scripts. That still holds
+for **Auto Assembler** scripts; the blanket wording was hiding a real
+distinction. See [[v1.1-scope]] for the distinction and [[v1.1-plan]] for
+the build, including the Cheat Engine details each step needed.
+
+Built in the plan's four steps, each committed and CI-green on its own:
+the classifier (`37d31c7`), the sandbox (`f2326ed`), the API surface
+(`5cee0c4`), the GUI (`c5aac55`), plus hardening (`6df8d2d`) and the
+release commits.
+
+### The distinction that makes it defensible
+
+A `{$LUA}` script runs **in Ferrite's own process** and acts on the target
+through ordinary reads and writes — which is Ferrite's entire job. An Auto
+Assembler script allocates memory **inside the target**, writes machine
+code into it, and patches the target's execution. So the promise that
+matters survived and only needed narrowing, from "never executes code" to
+"never injects or executes code **in the target**". That narrowing was
+applied to the README, the roadmap and the app's own rail footer, all of
+which had said the looser thing.
+
+**Stated up front in the release notes, not discovered later: most
+god-mode cheats in downloaded tables are the Auto Assembler kind**, which
+this release still cannot run.
+
+### Findings, in the order they cost time
+
+Six things were found by tests, probes or running the app — and none by
+re-reading the code. Worth remembering as a ratio:
+
+1. **`if syntaxcheck then return end` opens nearly every real CE script.**
+   Treating any `return` as generative would have refused almost all of
+   them. Distinguishing a *bare* return from a valued one is what makes a
+   conservative source scan usable rather than useless — and it was not in
+   the plan.
+2. **Stripping string literals to whitespace made `return 'mov eax,1'`
+   read as a bare return**, sorting a code generator as data-only. The
+   exact misclassification the classifier exists to prevent, inside the
+   classifier. Caught by a test.
+3. **`dofile` and `loadfile` are *not* absent by construction.** They ship
+   in Lua's base library, which `mlua` always loads, and `dofile` reads and
+   executes a file from disk — a filesystem escape inside a sandbox
+   advertised as data-only. The plan had claimed all the dangerous globals
+   were simply never loaded. Four of them have to be *removed*.
+4. **`print` formatted with Rust's `{:?}`**, so a script printing `3`
+   showed `Integer(3)`.
+5. **The instruction budget cannot see an allocation.**
+   `string.rep('x', 400000000)` is *one* VM instruction — measured
+   allocating **400 MB in 640 ms**. One line of a downloaded script was
+   enough to exhaust the machine. Now bounded by a 64 MB Lua memory limit;
+   the same line fails in 175 µs.
+6. **The `print` buffer lives in Rust, outside Lua's accounting**, so the
+   memory limit does not cover it either. Capped at 2000 lines, with the
+   truncation reported — output that merely stops is indistinguishable from
+   a script that stopped running.
+
+### Decisions taken during the build
+
+- **`[DISABLE]` runs on detach**, while there is still a process to run it
+  against. Process *exit* is the opposite: the process is gone, nothing can
+  be restored, so state is dropped instead.
+- **A failed enable that had started is "partly applied"** — its own state,
+  because on and off would both be claims Ferrite cannot support. This
+  forced `LuaError` to split into `Syntax` (never compiled, target
+  untouched) and `Runtime` (may have written some of what it intended).
+- **Scripts toggle in the import report, not the saved list.** The plan
+  said saved list; that was wrong, and the scope doc already said why —
+  Ferrite's table format carries no executable content, so a script there
+  would be silently dropped by Save.
+- **Consent is per entry, per session, never persisted.** A table's
+  contents can change between runs, and a remembered yes would then cover
+  code nobody saw.
+
+### Release
+
+Tagged `0831364` after CI went green. Verified the usual four ways, plus a
+fifth that matters for this release: **the shipped binary was driven
+through the whole feature**, with HP read via `ReadProcessMemory` outside
+Ferrite entirely — 100 at rest, 100 while consent was pending, 9999 once
+the script ran, 100 after detach.
+
+Lua's own MIT licence now ships in the zip beside the two font licences,
+taken from `lua-5.4.8/lua.h` rather than the `lua-src` crate's own
+`LICENSE`, which covers the crate wrapper rather than Lua.
 
 ## Commit history (code repo, oldest → newest)
 
