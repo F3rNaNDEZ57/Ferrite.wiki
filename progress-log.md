@@ -904,7 +904,9 @@ This is a good illustration of why the safety model is "the functions do
 not exist" rather than "we inspected the script": no inspection was
 needed, and no judgement about this table's intent had to be made.
 
-## After v1.1.1 — real tables broke the classifier (`45641ee`)
+## v1.1.2 ✅ — real tables broke the classifier (`45641ee`, tagged `b370579`)
+
+Released 2026-09-04.
 
 Three real Grounded tables were downloaded from FearLess Revolution and
 run through the importer, to answer a plain user question: *can I use this
@@ -975,6 +977,28 @@ the code you thought about; real files test the code you didn't.** Two
 consecutive real-file findings, both in code that had passing tests. The
 `scripts.CT` fixture now carries the injecting-Lua shape so this one
 cannot return.
+
+**And a third finding**, from verifying the release against the same
+table: the script pane put its description on one line with Copy and
+Wrap. Real descriptions run to sixty characters or more, so that either
+pushed the buttons out of the pane or truncated the description to
+`"M…"`. Every description in the fixture is short enough to fit, which is
+why nothing had shown it. Fixed with its own line (`b370579`).
+
+### Released
+
+Tagged `b370579` after CI went green. Verified the usual ways plus the one
+that matters here: **the shipped binary importing the real 226 KB Grounded
+table** — 38 entries, 24 labelled "Lua, injects code", no Enable button
+offered anywhere, and every script still readable in full.
+
+### A note on this file and `grep`
+
+`progress-log.md` contains a single NUL byte, from a note quoting the
+literal `"Zap\0"` used in a freeze test. Harmless, but it makes `grep`
+treat the file as binary and print "Binary file matches" instead of the
+matching lines — which briefly looked like a failed edit when nothing had
+failed. Worth knowing before chasing it again.
 
 ## Commit history (code repo, oldest → newest)
 
