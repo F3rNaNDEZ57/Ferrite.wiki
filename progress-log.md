@@ -7,53 +7,61 @@ and how to pick up where this left off. [[v0.1-scope]] is *what* v1 is;
 [[v0.1-plan]] is *how/when* and the decisions log; this note is *where things
 actually stand right now*.
 
-**Status as of 2026-08-30: v1 is feature-complete and released as
-[`v0.1.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0).**
-M0–M3 done, click-verified live, plus the GUI polish pass, process icons,
-native file dialogs, and an app icon. Everything in [[v0.1-scope]]'s feature
-line — attach → scan → filter → edit/freeze → save/load/import — is built
-and verified. M4 (stretch, post-v1) is next; [[v0.2-scope]]/[[v0.2-plan]]
-scope the well-scoped slice of it (strings, pointer chains, Lua/AA
-script-text display — not all of M4), stress-tested/refined via an
-advisor pass on 2026-08-30 — treat both as final, not a draft.
+## Status — 2026-09-04
 
-**v0.2.0 is released (2026-09-04)**:
-[`v0.2.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.2.0) —
-string value types, multi-level pointer chains, and Lua/Auto-Assembler
-script-text display, all live click-verified. See the "v0.2.0" section
-below for what landed and [[v0.2-plan]]'s decisions section for what
-implementing it settled, all of that read out of Cheat Engine's own
-source rather than assumed.
+**Seven releases shipped, all CI-green and click-verified live. The working
+tree is clean and nothing is half-finished.**
 
-**[`v0.3.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.3.0)
-followed the same day** — a small, unplanned `.CT` importer slice taken
-without its own planning pass, because its blocker had already been
-cleared. See "v0.3.0" below.
+| Version | What it was |
+| --- | --- |
+| [`v1.1.2`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.1.2) | Lua that injects code is no longer offered as runnable |
+| [`v1.1.1`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.1.1) | A table's own auto-run `<LuaScript>` is shown |
+| [`v1.1.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.1.0) | Data-only Lua cheat-table scripts run, sandboxed |
+| [`v1.0.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0) | The interface rebuilt from a Claude Design specification |
+| [`v0.3.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.3.0) | `Pointer` and `Array of byte` `.CT` import, `<ShowAsHex>` |
+| [`v0.2.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.2.0) | Strings, multi-level pointer chains, script-text display |
+| [`v0.1.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v0.1.0) | The core loop: attach → scan → filter → edit/freeze → save/load |
 
-**[`v1.0.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.0.0)
-followed on 2026-09-04** — the interface rebuilt from a Claude Design
-specification. See "v1.0.0" below.
+Each release has its own section further down this file, in order. Read the
+one you need rather than the whole thing.
 
-**[`v1.1.0`](https://github.com/F3rNaNDEZ57/Ferrite/releases/tag/v1.1.0)
-followed on 2026-09-04**: data-only Lua cheat-table scripts now run, in a
-sandboxed interpreter. See "v1.1.0" below, and [[v1.1-plan]] for the full
-record. Its security review was **self-conducted** — the release notes say
-so, and that is the one outstanding item on it.
+## Start here — next session
 
-**Next: nothing is queued, and the remaining items each need a planning
-pass before any code.** Unknown-initial-value scan (needs a real
-storage-architecture decision — on-disk / mmap / capped-in-RAM snapshot
-of potentially GB-scale memory), 32-bit target support (wide blast radius
-across pointer-width assumptions in shipped, tested code), and clarifying
-what "AOB scan as a search" was ever meant to mean. See [[v0.2-scope]]'s
-"Explicitly out of scope" section, which still stands. The
-unknown-value scan is the biggest capability gap versus Cheat Engine —
-everything shipped so far requires already knowing the value you're
-looking for — so it's the natural next milestone, but it starts with
-planning, not typing.
+**Nothing is queued, and nothing is half-done.** Pick one of the following.
+Each needs a *planning pass first* — this project's workflow is plan →
+stress-test → code, and none of these has a plan.
 
-`code/` is now indexed by GitNexus (`code/CLAUDE.md`, generated — re-run
-`npx gitnexus analyze` after commits if a tool reports the index stale).
+1. **`<UserdefinedSymbols>` support.** *The cheapest real win, and newly
+   evidenced.* Testing real Grounded tables (see "v1.1.2" below) found that
+   **91 of one table's 94 value entries** are addressed by a user-defined
+   symbol like `uworld` rather than by address or `module.exe+offset`. So
+   they don't import at all. Reading `<UserdefinedSymbols>` would resolve
+   the static cases with none of the injection machinery v2.0 would need.
+   Probably does more for everyday use than anything else on this list.
+2. **Unknown-initial-value scan.** The biggest *capability* gap versus
+   Cheat Engine — everything shipped so far requires already knowing the
+   value you are looking for. Needs a genuine storage-architecture decision
+   (on-disk / mmap / capped-in-RAM snapshot of potentially GB-scale
+   memory), so the plan starts there rather than with code.
+3. **32-bit target support.** Wide blast radius across pointer-width
+   assumptions in shipped, tested code, for less user-visible gain.
+4. **[[v2.0-scope]] — Auto Assembler execution.** Scoped, deliberately not
+   planned, and needs a *product* decision before an engineering one: it
+   would retire the "never injects or executes code in the target" promise
+   every release so far has stated. Now evidenced as what most real tables
+   need — see its "How common this shape actually is" section.
+5. **Clarify "AOB scan as a search."** Carried since v1's stretch list;
+   its intent was never pinned down.
+
+### Two things outstanding, neither blocking
+
+- **v1.1.0's security review was self-conducted.** The advisor tool was
+  unavailable on every attempt across the session. The release notes state
+  this plainly. If a second reading ever happens, that is the release to
+  point it at — the sandbox in `ferrite-core/src/lua.rs` and its
+  `REMOVED_GLOBALS` list are the surface to review.
+- **The advisor pass never ran on [[v1.1-plan]]** for the same reason. The
+  plan says so rather than implying it is pending.
 
 ## Repo
 
