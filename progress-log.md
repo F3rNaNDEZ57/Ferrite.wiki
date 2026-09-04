@@ -1,4 +1,4 @@
-> _Mirrored from the project's planning vault_ (`vault/progress-log.md`). These are working notes kept alongside the code, so they read as notes: they record what was decided and why, including the mistakes. Edits belong in the vault — a change made here is overwritten on the next mirror._
+> **Mirrored from the project's planning vault.** (`vault/progress-log.md`) These are working notes kept alongside the code, so they read as notes: they record what was decided and why, including the mistakes. Edits belong in the vault — a change made here is overwritten on the next mirror.
 
 # Ferrite — Progress Log
 
